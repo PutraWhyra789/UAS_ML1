@@ -1,111 +1,91 @@
-# Klasifikasi Digit Tulisan Tangan (0-9)
+# Klasifikasi Digit Tulisan Tangan 0-9
 
-Proyek UAS Machine Learning — klasifikasi angka tulisan tangan 0-9 menggunakan 6 model pembanding dengan 5-Fold Stratified Cross-Validation dan augmentasi data.
+Proyek UAS Machine Learning untuk klasifikasi angka tulisan tangan 0-9 dari 100 citra foto asli. Eksperimen membandingkan model Machine Learning dari UTS dengan model Deep Learning tambahan pada UAS menggunakan 5-Fold Stratified Cross-Validation dan augmentasi data latih.
 
 ## Ringkasan Hasil
 
-| Peringkat | Model | Rata-rata Akurasi (5-Fold CV) |
-|:---:|---|:---:|
-| 1 | ResNet18 (Transfer Learning) | 98.00% |
-| 2 | MobileNetV2 (Transfer Learning) | 97.00% |
-| 3 | Custom CNN (from scratch) | 96.00% |
-| 4 | SVM (Tanpa PCA) — Baseline UTS | 83.00% |
-| 5 | Random Forest | 69.00% |
-| 6 | SVM + PCA | 31.00% |
+| Peringkat | Model | Rata-rata Akurasi | Deviasi standar |
+|:---:|---|:---:|:---:|
+| 1 | ResNet18 (Transfer Learning) | 98.00% | 4.00% |
+| 2 | MobileNetV2 (Transfer Learning) | 97.00% | 4.00% |
+| 3 | Custom CNN | 96.00% | 2.00% |
+| 4 | SVM (Baseline UTS) | 83.00% | 7.48% |
+| 5 | Random Forest | 69.00% | 6.63% |
+| 6 | SVM + PCA | 31.00% | 11.58% |
 
-Model produksi demo Streamlit: **MobileNetV2** (97.00%) disimpan di `outputs/mobilenetv2.pth`.
-Model terbaik PyTorch dari hasil CV: **ResNet18** (98.00%) disimpan di `outputs/best_model.pth` saat eksperimen dijalankan ulang.
+`outputs/best_model.pth` berisi model terbaik secara dinamis berdasarkan `outputs/model_comparison.csv`. Pada hasil saat ini, model terbaik adalah **ResNet18**. Untuk demo Streamlit dan CLI, proyek memakai **MobileNetV2** melalui `outputs/mobilenetv2.pth` karena akurasinya masih tinggi dan modelnya lebih ringan untuk demo interaktif.
 
-## Struktur Direktori
+## Struktur Proyek
 
+```text
+Dataset/                     Dataset citra digit 0-9, 10 gambar per kelas
+outputs/                     Hasil eksperimen, model, grafik, dan evaluasi
+src/                         Kode eksperimen dan utilitas
+app.py                       Demo Streamlit
+predict.py                   Demo prediksi melalui CLI
+experiment.ipynb             Notebook eksperimen
+README.md                    Dokumentasi proyek
 ```
-├── Dataset/              # Dataset citra digit 0-9 (100 gambar)
-├── outputs/              # Hasil eksperimen (grafik, model, CSV)
-│   ├── mobilenetv2.pth   # Bobot model produksi demo (MobileNetV2)
-│   ├── best_model.pth    # Bobot model PyTorch terbaik dari hasil CV
-│   ├── best_model_info.json
-│   ├── model_comparison.png
-│   ├── confusion_matrix_*.png
-│   ├── gradcam_resnet18_digit.png
-│   ├── lime_resnet18_digit.png
-│   └── model_comparison.csv
-├── src/                  # Kode sumber eksperimen
-│   ├── run_experiment.py     # Eksperimen utama (5-Fold CV)
-│   ├── save_final_plots.py   # Training model produksi + visualisasi XAI
-│   ├── create_notebook.py    # Generator Jupyter Notebook
-│   ├── check_data.py         # Inspeksi dataset
-│   └── test_speed.py         # Benchmark kecepatan
-├── app.py                # Aplikasi Streamlit (unggah gambar + prediksi)
-├── predict.py            # Demo CLI (prediksi dari terminal)
-├── experiment.ipynb      # Jupyter Notebook eksperimen
-├── PLAN.md               # Laporan eksperimen lengkap
-├── VALIDASI_REFERENSI_JURNAL.md  # Validasi referensi jurnal
-├── RANCANGAN.md          # Rancangan awal eksperimen
-└── uv.lock               # Lock file dependensi
-```
+
+## File Penting
+
+| File | Fungsi |
+|---|---|
+| `src/run_experiment.py` | Menjalankan eksperimen 5-Fold CV, menyimpan metrik, dan memilih `best_model.pth` secara dinamis |
+| `src/save_final_plots.py` | Melatih model akhir dan menyimpan grafik/XAI |
+| `src/save_best_model.py` | Utilitas penyimpanan model terbaik |
+| `src/check_data.py` | Memeriksa struktur dan distribusi dataset |
+| `src/test_speed.py` | Menguji waktu inferensi model |
+| `outputs/model_comparison.csv` | Tabel hasil evaluasi semua model |
+| `outputs/best_model_info.json` | Metadata model terbaik yang tersimpan |
+| `outputs/best_model.pth` | Bobot model terbaik saat ini, yaitu ResNet18 |
+| `outputs/mobilenetv2.pth` | Bobot MobileNetV2 untuk demo Streamlit dan CLI |
+| `outputs/model_comparison.png` | Grafik perbandingan akurasi model |
+| `outputs/confusion_matrix_*.png` | Confusion matrix setiap model |
 
 ## Setup
 
-Proyek menggunakan **Python 3.12** dengan **uv** sebagai package manager.
+Proyek menggunakan Python dengan `uv`. Jika environment sudah tersedia, perintah dapat dijalankan langsung dengan `uv run`.
 
 ```bash
-# Virtual environment sudah tersedia di .venv
-# Install dependensi
-uv pip install -r <(uv pip freeze)
-
-# Atau instal langsung paket utama
 uv pip install torch torchvision numpy pandas matplotlib scikit-learn seaborn pillow jupyter nbconvert lime scikit-image captum streamlit streamlit-drawable-canvas
 ```
 
 ## Menjalankan Eksperimen
 
-### Eksperimen utama (5-Fold Cross-Validation):
+Eksperimen utama:
+
 ```bash
 uv run python src/run_experiment.py
 ```
 
-### Training model produksi + visualisasi Grad-CAM & LIME:
+Membuat grafik akhir, model demo, dan visualisasi XAI:
+
 ```bash
 uv run python src/save_final_plots.py
 ```
 
-### Notebook Jupyter:
-```bash
-uv run python src/create_notebook.py   # Generate ulang notebook
-uv run jupyter nbconvert --to notebook --execute --inplace experiment.ipynb
-```
-
 ## Demo
 
-### Aplikasi Web (Streamlit):
+Demo Streamlit:
+
 ```bash
 uv run streamlit run app.py
 ```
-Unggah gambar digit tulisan tangan (JPG/PNG) untuk mendapatkan prediksi.
 
-### CLI:
+Demo CLI:
+
 ```bash
 uv run python predict.py Dataset/5/5_10.jpg
 ```
 
-## Dataset
-
-100 citra tulisan tangan angka 0-9 (10 gambar per kelas). Setiap citra difoto dari tulisan tangan asli di kertas, bukan sintetis. Pembagian data: 60% latih, 20% validasi, 20% uji (terstratifikasi).
+Kedua demo memakai MobileNetV2 dari `outputs/mobilenetv2.pth`.
 
 ## Metodologi
 
-- **Validasi**: 5-Fold Stratified Cross-Validation — setiap gambar diuji tepat satu kali.
-- **Augmentasi**: Offline 10x lipat hanya pada data training (rotasi, translasi, skala, jitter warna). Data uji tidak di-augmentasi untuk mencegah kebocoran data.
-- **Hyperparameter Tuning**: Nested GridSearchCV (3-Fold inner CV) untuk SVM dan Random Forest di setiap lipatan.
-- **XAI**: Grad-CAM (perbandingan 3 model CNN) dan LIME (perbandingan SVM baseline vs Custom CNN).
-
-## Referensi Jurnal
-
-| ID | Artikel | Tahun |
-|:---:|---|:---:|
-| R1 | Ramesh et al., *KHDR using PCA and SVM Classifier* | 2022 |
-| R2 | Senthil et al., *Efficient CNN with squirrel optimizer* | 2021 |
-| R3 | Shawon et al., *Bengali Handwritten Digit Recognition with XAI* | 2022 |
-| R4 | Chen et al., *Assessing Four Neural Networks on MNIST* | 2024 |
-
-Detail validasi referensi: `VALIDASI_REFERENSI_JURNAL.md`
+- Dataset berisi 100 gambar digit tulisan tangan, 10 gambar untuk setiap kelas 0-9.
+- Evaluasi memakai 5-Fold Stratified Cross-Validation.
+- Augmentasi offline diterapkan hanya pada data latih setiap fold.
+- Model Machine Learning: SVM baseline UTS, SVM + PCA, dan Random Forest.
+- Model Deep Learning: Custom CNN, ResNet18, dan MobileNetV2.
+- Interpretasi model memakai Grad-CAM dan LIME.
