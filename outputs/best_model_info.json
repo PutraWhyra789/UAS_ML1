@@ -1,0 +1,11 @@
+{
+  "selected_model": "ResNet18",
+  "selection_metric": "Mean Accuracy",
+  "selection_source": "outputs/model_comparison.csv",
+  "saved_path": "outputs/best_model.pth",
+  "mean_accuracy": 0.98,
+  "std_dev": 0.0399999999999999,
+  "aggregated_f1_score": 0.9797979797979798,
+  "overall_best_model": "ResNet18",
+  "overall_best_mean_accuracy": 0.98
+}
